@@ -158,8 +158,22 @@ def to_reel_frame(slide_image, bg):
     frame.paste(slide_image, (0, 285))
     return frame
 
-def build_reel(slides, out_mp4, out_cover, seconds_per_slide=4.6, fade=0.5):
+def slide_words(slide):
+    words = 0
+    for block in slide["blocks"]:
+        if block[0] in ("head", "body", "translit"):
+            words += len(block[1].split())
+        elif block[0] == "table":
+            words += sum(len(l.split()) + len(r.split()) for l, r in block[1])
+    return words
+
+def slide_seconds(slide, base=2.5, per_word=0.25, low=5.0, high=10.0):
+    """Reading time per slide: longer text stays longer on screen (viewers found 4.6 s per slide too fast)."""
+    return round(min(high, max(low, base + per_word * slide_words(slide))), 2)
+
+def build_reel(slides, out_mp4, out_cover, seconds_per_slide=None, fade=0.9):
     pages = len(slides)
+    durations = [seconds_per_slide or slide_seconds(s) for s in slides]
     with tempfile.TemporaryDirectory() as tmp:
         frames = []
         for i, slide in enumerate(slides, 1):
@@ -168,11 +182,11 @@ def build_reel(slides, out_mp4, out_cover, seconds_per_slide=4.6, fade=0.5):
             if i == 1:
                 frame.save(out_cover)
         inputs = []
-        for p in frames:
-            inputs += ["-loop", "1", "-t", str(seconds_per_slide), "-i", p]
-        chain, last = [], "0:v"
+        for p, d in zip(frames, durations):
+            inputs += ["-loop", "1", "-t", str(d), "-i", p]
+        chain, last, offset = [], "0:v", 0.0
         for i in range(1, len(frames)):
-            offset = i * (seconds_per_slide - fade)
+            offset += durations[i - 1] - fade
             label = f"x{i}"
             chain.append(f"[{last}][{i}:v]xfade=transition=fade:duration={fade}:offset={offset:.2f}[{label}]")
             last = label

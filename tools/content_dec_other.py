@@ -90,7 +90,7 @@ VERSES = [
       "#bhagavadgita #krishna #bhakti #gita #sanskrit", "P3-28", cover="darkest", audio="vaishnav"),
     V("4.11", "ये यथा मां प्रपद्यन्ते", "ye yathā māṁ prapadyante", "Does God answer every path?", "Antwortet Gott auf jeden Weg?",
       [("Ye", "those who"), ("Yathā", "in whatever way"), ("Prapadyante", "come to me"), ("Tathā", "in that way"), ("Bhajāmi aham", "I meet them")],
-      "In whatever way people come to me, in that way I meet them. All paths that people walk, in every way, lead to me.",
+      "In whatever way people come to me, in that way I meet them. Everywhere, people follow my path.",
       "Many ways in", "This verse is often quoted to explain why Hinduism holds many paths side by side. Krishna answers each seeker in their own language.",
       "Every path is met",
       "Bhagavad Gita 4.11 says God meets you in the way you come. Here it is, word by word.",
