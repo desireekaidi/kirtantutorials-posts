@@ -4,6 +4,7 @@ A slide is a dict: {"bg": palette name, "label": str, "blocks": [...], "center":
 Blocks: ("deva", text) ("head", text) ("translit", text) ("body", text) ("rule",) ("table", [(left, right), ...]) ("gap", px)
 """
 import os, subprocess, tempfile
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -40,6 +41,37 @@ FRAME_INSET = 94
 LEFT, RIGHT = 158, 922
 TEXT_WIDTH = RIGHT - LEFT
 CONTENT_TOP = 400
+
+# Vignette look (Dec 2026): centre slightly lighter, edges darker, like the "Our new website is live" post.
+# 0 = flat colour (old look). "soft" is the approved subtle look, "strong" is close to the website post.
+VIGNETTE = {
+    "off": None,
+    "soft": dict(dark_lift=0.10, dark_edge=0.30, light_lift=0.0, light_edge=0.065),
+    "strong": dict(dark_lift=0.18, dark_edge=0.48, light_lift=0.0, light_edge=0.11),
+}
+LOOK = "off"
+
+def background(bg, w, h, look=None):
+    """Background canvas: flat colour, or a soft radial vignette with a little grain (prevents banding in video)."""
+    cfg = VIGNETTE[look or LOOK]
+    base = np.array(PALETTE[bg], dtype=np.float32)
+    if not cfg:
+        return Image.new("RGB", (w, h), PALETTE[bg])
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    cx, cy = w / 2, h * 0.44
+    r = np.sqrt(((xx - cx) / (w * 0.62)) ** 2 + ((yy - cy) / (h * 0.62)) ** 2)
+    t = np.clip(r, 0, 1.4) / 1.4
+    t = t * t * (3 - 2 * t)  # smoothstep: calm centre, gentle falloff
+    dark = bg in DARK_BACKGROUNDS
+    lift, edge = (cfg["dark_lift"], cfg["dark_edge"]) if dark else (cfg["light_lift"], cfg["light_edge"])
+    centre = base * (1 + lift) if dark else base
+    if dark:  # warm the lighter centre a touch towards red, like the website post
+        centre = centre + np.array([10, 0, 2], dtype=np.float32) * lift / 0.18
+    edge_col = base * (1 - edge) if dark else base * np.array([1 - edge * 0.8, 1 - edge, 1 - edge * 1.25])
+    img = centre[None, None, :] * (1 - t[..., None]) + edge_col[None, None, :] * t[..., None]
+    rng = np.random.default_rng(7)
+    img = img + rng.normal(0, 1.1, img.shape[:2])[..., None]
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
 
 def colors(bg):
     if bg in DARK_BACKGROUNDS:
@@ -89,13 +121,13 @@ def table_right_lines(draw, left, right):
         return wrap(draw, right, right_font, room), False
     return wrap(draw, right, right_font, TEXT_WIDTH), True
 
-def render_slide(slide, page=None, pages=None):
+def render_slide(slide, page=None, pages=None, canvas=None):
     bg = slide["bg"]
     c = colors(bg)
     if bg == "bordeaux":
         c["deva"] = (247, 222, 184)
         c["translit"] = (232, 200, 160)
-    image = Image.new("RGB", (W, H), PALETTE[bg])
+    image = canvas.copy() if canvas is not None else background(bg, W, H)
     draw = ImageDraw.Draw(image)
     draw.rectangle([FRAME_INSET, FRAME_INSET, W - FRAME_INSET - 1, H - FRAME_INSET - 1], outline=GOLD, width=3)
     spaced(draw, (LEFT, 160), slide["label"].upper(), font("jost", 32, "Medium"), c["label"], 0.25)
@@ -131,7 +163,7 @@ def render_slide(slide, page=None, pages=None):
             ops.append(("text", y, line, fnt, color))
             y += line_height
         y += {"deva": 26, "head": 30, "translit": 24, "body": 22}[kind]
-    top = CONTENT_TOP if not center else max(330, (H - y) // 2)
+    top = slide.get("top", CONTENT_TOP) if not center else max(330, (H - y) // 2)
     row_left_font = font("cormorant", 60, "Italic")
     row_right_font = font("lora", 39, "Regular")
     for op in ops:
@@ -158,6 +190,14 @@ def to_reel_frame(slide_image, bg):
     frame.paste(slide_image, (0, 285))
     return frame
 
+def reel_frame(slide, page=None, pages=None):
+    """Full 1080x1920 frame. With a vignette the gradient spans the whole frame, not just the 4:5 slide."""
+    if not VIGNETTE[LOOK]:
+        return to_reel_frame(render_slide(slide, page, pages), slide["bg"])
+    full = background(slide["bg"], 1080, 1920)
+    full.paste(render_slide(slide, page, pages, canvas=full.crop((0, 285, 1080, 285 + H))), (0, 285))
+    return full
+
 def slide_words(slide):
     words = 0
     for block in slide["blocks"]:
@@ -177,7 +217,7 @@ def build_reel(slides, out_mp4, out_cover, seconds_per_slide=None, fade=0.9):
     with tempfile.TemporaryDirectory() as tmp:
         frames = []
         for i, slide in enumerate(slides, 1):
-            frame = to_reel_frame(render_slide(slide, i, pages), slide["bg"])
+            frame = reel_frame(slide, i, pages)
             path = os.path.join(tmp, f"f{i}.png"); frame.save(path); frames.append(path)
             if i == 1:
                 frame.save(out_cover)
