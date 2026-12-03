@@ -48,12 +48,16 @@ VIGNETTE = {
     "off": None,
     "soft": dict(dark_lift=0.10, dark_edge=0.30, light_lift=0.0, light_edge=0.065),
     "strong": dict(dark_lift=0.18, dark_edge=0.48, light_lift=0.0, light_edge=0.11),
+    "mixed": "per background",
 }
 LOOK = "off"
 
 def background(bg, w, h, look=None):
     """Background canvas: flat colour, or a soft radial vignette with a little grain (prevents banding in video)."""
-    cfg = VIGNETTE[look or LOOK]
+    look = look or LOOK
+    if look == "mixed":  # Desiree 3.12.: dark backgrounds strong, light backgrounds flat as before
+        look = "strong" if bg in DARK_BACKGROUNDS else "off"
+    cfg = VIGNETTE[look]
     base = np.array(PALETTE[bg], dtype=np.float32)
     if not cfg:
         return Image.new("RGB", (w, h), PALETTE[bg])
@@ -70,7 +74,7 @@ def background(bg, w, h, look=None):
     edge_col = base * (1 - edge) if dark else base * np.array([1 - edge * 0.8, 1 - edge, 1 - edge * 1.25])
     img = centre[None, None, :] * (1 - t[..., None]) + edge_col[None, None, :] * t[..., None]
     rng = np.random.default_rng(7)
-    img = img + rng.normal(0, 1.1, img.shape[:2])[..., None]
+    img = img + rng.normal(0, 1.6, img.shape[:2])[..., None]
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
 
 def colors(bg):
@@ -192,7 +196,9 @@ def to_reel_frame(slide_image, bg):
 
 def reel_frame(slide, page=None, pages=None):
     """Full 1080x1920 frame. With a vignette the gradient spans the whole frame, not just the 4:5 slide."""
-    if not VIGNETTE[LOOK]:
+    if "frame" in slide:  # prebuilt full frame, e.g. the call-to-action slide (cta.py)
+        return slide["frame"]
+    if LOOK == "off":
         return to_reel_frame(render_slide(slide, page, pages), slide["bg"])
     full = background(slide["bg"], 1080, 1920)
     full.paste(render_slide(slide, page, pages, canvas=full.crop((0, 285, 1080, 285 + H))), (0, 285))
@@ -209,6 +215,8 @@ def slide_words(slide):
 
 def slide_seconds(slide, base=2.5, per_word=0.25, low=5.0, high=10.0):
     """Reading time per slide: longer text stays longer on screen (viewers found 4.6 s per slide too fast)."""
+    if "seconds" in slide:
+        return slide["seconds"]
     return round(min(high, max(low, base + per_word * slide_words(slide))), 2)
 
 def build_reel(slides, out_mp4, out_cover, seconds_per_slide=None, fade=0.9):
