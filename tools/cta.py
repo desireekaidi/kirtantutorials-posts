@@ -69,9 +69,7 @@ def _draw(kind, page, pages, bg, y0, dry=False):
     for line in wrap(d, c["body"], body_font, TEXT_WIDTH - 20):
         d.text((W // 2, y), line, font=body_font, fill=(240, 222, 196), anchor="ma")
         y += 64
-    y += 40
-    d.line([(W // 2 - 60, y), (W // 2 + 60, y)], fill=GOLD, width=2)
-    y += 34
+    y += 46
     act_font = font("jost", 38, "Medium")
     d.text((W // 2, y), c["action"], font=act_font, fill=(241, 207, 148), anchor="ma")
     y += 44

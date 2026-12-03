@@ -49,6 +49,7 @@ VIGNETTE = {
     "soft": dict(dark_lift=0.10, dark_edge=0.30, light_lift=0.0, light_edge=0.065),
     "strong": dict(dark_lift=0.18, dark_edge=0.48, light_lift=0.0, light_edge=0.11),
     "mixed": "per background",
+    "glow": "per background",
 }
 LOOK = "off"
 
@@ -57,6 +58,10 @@ def background(bg, w, h, look=None):
     look = look or LOOK
     if look == "mixed":  # Desiree 3.12.: dark backgrounds strong, light backgrounds flat as before
         look = "strong" if bg in DARK_BACKGROUNDS else "off"
+    if look == "glow":  # Desiree 3.12. abends: dark strong, light ones get a white glow in the centre (no grey edges)
+        look = "strong" if bg in DARK_BACKGROUNDS else "whiteglow"
+    if look == "whiteglow":
+        return _white_glow(bg, w, h)
     cfg = VIGNETTE[look]
     base = np.array(PALETTE[bg], dtype=np.float32)
     if not cfg:
@@ -75,6 +80,19 @@ def background(bg, w, h, look=None):
     img = centre[None, None, :] * (1 - t[..., None]) + edge_col[None, None, :] * t[..., None]
     rng = np.random.default_rng(7)
     img = img + rng.normal(0, 1.6, img.shape[:2])[..., None]
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
+
+def _white_glow(bg, w, h, glow=0.55):
+    """Light backgrounds: centre washes towards white, edges keep the full cream/sand colour (never darker, so no grey)."""
+    base = np.array(PALETTE[bg], dtype=np.float32)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    r = np.sqrt(((xx - w / 2) / (w * 0.62)) ** 2 + ((yy - h * 0.44) / (h * 0.55)) ** 2)
+    t = np.clip(r, 0, 1.25) / 1.25
+    t = t * t * (3 - 2 * t)
+    white = np.array([255, 252, 244], dtype=np.float32)
+    centre = base + (white - base) * glow
+    img = centre[None, None, :] * (1 - t[..., None]) + base[None, None, :] * t[..., None]
+    img = img + np.random.default_rng(7).normal(0, 1.2, img.shape[:2])[..., None]
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
 
 def colors(bg):
