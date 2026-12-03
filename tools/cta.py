@@ -104,6 +104,8 @@ MAP_ARTICLE = {
     "map-four-vedas": "The 4 Vedas Simply Explained", "map-six-darshanas": "Vedanta Simply Explained",
     "map-inner-instrument": "Vedanta Simply Explained", "map-navagraha": "The Navagraha",
     "map-eight-limbs": "The 4 Yoga Paths Compared",
+    "om-namo-narayanaya": "The Most Important Mantras and Their Meaning", "who-is-bhairava": "Shiva",
+    "who-is-ardhanarishvara": "Shiva",
 }
 
 

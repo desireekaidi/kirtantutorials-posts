@@ -6,7 +6,7 @@ import render
 from plan_dec import plan, ROOT, AUDIO
 from content_swap_nov import REELS
 from content_maps import EXTRA_MAPS
-from cta import with_cta, CAPTION
+from cta import with_cta, CAPTION, article_lines
 from build_v4 import v4_items, add_cta_caption
 
 render.LOOK = "mixed"
@@ -55,7 +55,7 @@ def extra_items():
             kind = CTA_BY_TIME[time]
             hhmm = time.replace(":", "")
             out.append(dict(date=date, time=time, slug=slug, cta=kind, audio_id=it.get("audio_id", AUDIO["om"]),
-                            slides=with_cta(slides, kind), caption_v4=add_cta_caption(it["caption"], kind),
+                            slides=with_cta(slides, kind), caption_v4=add_cta_caption(it["caption"], kind, article_lines(it)),
                             video=f"media/{date}/{hhmm}_reel_{slug}_x1.mp4", cover_png=f"media/{date}/{hhmm}_reel_{slug}_x1-cover.png"))
     return out
 
@@ -69,6 +69,9 @@ if __name__ == "__main__":
               open(os.path.join(ROOT, "tools", "extra_plan.json"), "w"), ensure_ascii=False, indent=1)
     for i in items:
         print(i["date"], i["time"], i["slug"], i["slides"][0]["bg"], i["cta"])
+    only = [a for a in sys.argv[1:] if a.startswith("2026-")]
+    if only:
+        items = [i for i in items if i["date"] in only]
     if "--build" in sys.argv:
         with Pool(2) as pool:
             for r in pool.imap_unordered(build, items):
