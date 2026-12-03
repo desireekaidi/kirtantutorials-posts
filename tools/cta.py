@@ -93,3 +93,24 @@ def cta_for(item):
     if item["time"] in ("16:00", "19:30"):
         return "community"
     return {"07:30": "lernapp", "10:00": "festkalender", "12:30": "sadhana"}.get(item["time"], "community")
+
+
+# Blog article line in the caption (Desiree 3.12.): points to the matching article on kirtantutorials.com.
+MAP_ARTICLE = {
+    "map-ten-avatars": "The 10 Avatars of Vishnu", "map-nine-forms-of-bhakti": "The 9 Practices of Bhakti",
+    "map-three-gunas": "The 3 Gunas", "map-four-goals-of-life": "Vedanta Simply Explained",
+    "map-nine-durgas": "Durga", "map-five-koshas": "Vedanta Simply Explained", "map-ten-mahavidyas": "Durga",
+    "map-four-mahavakyas": "Advaita Vedanta", "map-four-yogas": "The 4 Yoga Paths Compared",
+    "map-four-vedas": "The 4 Vedas Simply Explained", "map-six-darshanas": "Vedanta Simply Explained",
+    "map-inner-instrument": "Vedanta Simply Explained", "map-navagraha": "The Navagraha",
+    "map-eight-limbs": "The 4 Yoga Paths Compared",
+}
+
+
+def article_lines(item):
+    """(EN, DE) caption lines naming the blog article that fits the reel."""
+    title = MAP_ARTICLE.get(item["slug"]) or item.get("article_en")
+    if not title:
+        return None
+    return (f"📖 More in our article “{title}” on kirtantutorials.com, link in bio.",
+            "📖 Mehr dazu in unserem Artikel auf kirtantutorials.com, Link in der Bio.")

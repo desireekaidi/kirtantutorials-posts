@@ -105,3 +105,40 @@ MAPS = [
       "Karma, Bhakti, Jnana und Raja: die vier Wege des Yoga, auf einen Blick.",
       "#yoga #bhakti #karmayoga #vedanta #sanskrit", cover="sand"),
 ]
+
+
+# Extra maps for the additional slots (10 reels a day from 4 December 2026). Dates are set in extra_dec.py.
+def X(slug, topic, title, intro, rows, cap_en, cap_de, tags, cover="darkest"):
+    return M("", "", None, slug, topic, title, intro, rows, cap_en, cap_de, tags, cover)
+
+
+EXTRA_MAPS = [
+    X("map-four-vedas", "The four Vedas", "Four Vedas", "The oldest texts of India.",
+      [("Ṛg", "hymns of praise"), ("Yajuḥ", "sacrificial formulas"), ("Sāma", "melodies"), ("Atharva", "healing and daily life")],
+      "The four Vedas, the oldest texts of India, at a glance.",
+      "Die vier Veden, die ältesten Texte Indiens, auf einen Blick.",
+      "#vedas #vedanta #upanishads #hinduism #sanskrit"),
+    X("map-six-darshanas", "The six schools of Indian philosophy", "The six darshanas", "",
+      [("Nyāya", "logic"), ("Vaiśeṣika", "categories of things"), ("Sāṁkhya", "spirit and nature"), ("Yoga", "practice"),
+       ("Mīmāṁsā", "ritual and the Veda"), ("Vedānta", "the end of the Veda")],
+      "The six classical schools of Indian philosophy, one line each.",
+      "Die sechs klassischen Schulen der indischen Philosophie, jeweils in einer Zeile.",
+      "#darshana #vedanta #yoga #philosophy #sanskrit"),
+    X("map-inner-instrument", "The inner instrument", "Four parts of the mind", "Vedanta calls them the antahkarana, the inner instrument.",
+      [("Manas", "the mind that weighs"), ("Buddhi", "the intellect that decides"), ("Citta", "memory"), ("Ahaṅkāra", "the sense of I")],
+      "Vedanta describes the mind as four parts working together. Here they are at a glance.",
+      "Vedanta beschreibt den Geist als vier Teile, die zusammenarbeiten. Hier sind sie auf einen Blick.",
+      "#antahkarana #vedanta #mind #upanishads #sanskrit"),
+    X("map-navagraha", "The nine planets", "Nine Navagrahas", "The nine celestial powers of Hindu astrology.",
+      [("Sūrya", "the Sun"), ("Candra", "the Moon"), ("Maṅgala", "Mars"), ("Budha", "Mercury"), ("Bṛhaspati", "Jupiter"),
+       ("Śukra", "Venus"), ("Śani", "Saturn"), ("Rāhu", "north node of the Moon"), ("Ketu", "south node of the Moon")],
+      "The nine Navagrahas, the celestial powers of Hindu astrology, at a glance.",
+      "Die neun Navagrahas, die Himmelsmächte der hinduistischen Astrologie, auf einen Blick.",
+      "#navagraha #jyotish #surya #shani #hinduism"),
+    X("map-eight-limbs", "The eight limbs of yoga", "Eight limbs of yoga", "Patanjali's Yoga Sutra 2.29.",
+      [("Yama", "restraints"), ("Niyama", "observances"), ("Āsana", "posture"), ("Prāṇāyāma", "breath"),
+       ("Pratyāhāra", "turning the senses inward"), ("Dhāraṇā", "concentration"), ("Dhyāna", "meditation"), ("Samādhi", "absorption")],
+      "The eight limbs of yoga from Patanjali's Yoga Sutra, at a glance.",
+      "Die acht Glieder des Yoga aus Patanjalis Yoga-Sutra, auf einen Blick.",
+      "#ashtanga #patanjali #yogasutra #yoga #sanskrit"),
+]
