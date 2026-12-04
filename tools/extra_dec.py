@@ -5,13 +5,15 @@ import os, json, collections
 import render
 from plan_dec import plan, ROOT, AUDIO
 from content_swap_nov import REELS
-from content_maps import EXTRA_MAPS
+from content_maps import EXTRA_MAPS, NEW_MAPS
 from cta import with_cta, CAPTION, article_lines
 from build_v4 import v4_items, add_cta_caption
 
 render.LOOK = "mixed"
 EXTRA_SLOTS = ["06:00", "09:00", "14:00", "18:00", "21:00"]
-CTA_BY_TIME = {"06:00": "lernapp", "09:00": "community", "14:00": "festkalender", "18:00": "community", "21:00": "sadhana"}
+CTA_BY_TIME = {"06:00": "lernapp", "09:00": "community", "14:00": "festkalender", "18:00": "community", "21:00": "sadhana",
+               "07:30": "lernapp", "10:00": "festkalender", "12:30": "sadhana", "16:00": "community", "19:30": "community"}
+BASE_SLOTS = ["07:30", "10:00", "12:30", "16:00", "19:30"]  # 23-31 Dec: no regular plan, all ten slots come from ROWS
 COLOURS = ["bordeaux", "dark", "darkest", "cream", "sand"]
 
 ROWS = {  # date: [06:00 mantra, 09:00 map, 14:00 god, 18:00 mantra/verse, 21:00 god/vedanta/mantra]
@@ -21,13 +23,15 @@ ROWS = {  # date: [06:00 mantra, 09:00 map, 14:00 god, 18:00 mantra/verse, 21:00
     "2026-12-07": ["karagre-vasate-lakshmi", "map-navagraha", "who-is-tara", "gita-11-32", "jaya-jaya-shiva-shambho"],
     "2026-12-08": ["guru-brahma-guru-vishnu", "map-eight-limbs", "who-is-varaha", "shantakaram-bhujagashayanam", "who-is-kushmanda"],
 }
+# 9-31 Dec (planned 4.12.): new maps at 09:00, best reels again after at least 14 days.
+ROWS.update(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rows_late.json"))))
 
 
 def sources():
     src = {i["slug"]: dict(i) for i in plan()}
     for r in REELS:
         src[r["slug"]] = dict(r, audio_id=AUDIO["om"])
-    for m in EXTRA_MAPS:
+    for m in EXTRA_MAPS + NEW_MAPS:
         src[m["slug"]] = dict(m, audio_id=AUDIO["om"])
     return src
 
@@ -40,14 +44,17 @@ def extra_items():
     out = []
     for date, slugs in ROWS.items():
         need = []
-        for c in COLOURS:  # two of each colour per day
-            need += [c] * max(0, 2 - used[date].count(c))
+        for rnd in range(2):  # two of each colour per day, interleaved
+            need += [c for c in COLOURS if used[date].count(c) + rnd < 2]
+        n_bal = len(need)
         need += COLOURS * 2
         last = None
-        for time, slug in zip(EXTRA_SLOTS, slugs):
+        for time, slug in zip(EXTRA_SLOTS + BASE_SLOTS, slugs):
             it = dict(src[slug])
-            pick = next((c for c in need if c != last), need[0])
+            cand = need[:n_bal] or need  # finish the balance first, even if a colour repeats
+            pick = next((c for c in cand if c != last), cand[0])
             need.remove(pick); last = pick
+            n_bal = max(0, n_bal - 1)
             slides = [dict(s) for s in it["slides"]]
             slides[0]["bg"] = pick
             if len(slides) > 1 and slides[1]["bg"] == pick:

@@ -106,6 +106,20 @@ MAP_ARTICLE = {
     "map-eight-limbs": "The 4 Yoga Paths Compared",
     "om-namo-narayanaya": "The Most Important Mantras and Their Meaning", "who-is-bhairava": "Shiva",
     "who-is-ardhanarishvara": "Shiva",
+    "map-twelve-jyotirlingas": "Shiva", "map-seven-chakras": "Chakras Simply Explained",
+    "map-five-elements": "Dosha & Kirtan", "map-four-ashramas": "Dharma Simply Explained",
+    "map-four-yugas": "Dharma Simply Explained", "map-three-bodies": "Atman and Brahman",
+    "map-four-states": "The Upanishads Simply Explained", "map-seven-chiranjivis": "The Mahabharata",
+    "map-five-pranas": "Kundalini Simply Explained", "map-nine-rasas": "Rasa: The Nine Emotions of Bhakti",
+    "map-six-enemies": "Bhakti in Daily Life", "map-eight-directions": "The Vedic Gods of Nature",
+    "map-six-vedangas": "The 4 Vedas Simply Explained", "map-five-daily-offerings": "Dharma Simply Explained",
+    "map-trimurti": "The Trimurti", "map-seven-rivers": "Ganga",
+    "who-is-annapurna": "Shakti & the Great Goddesses", "who-is-nataraja": "Shiva", "shivoham": "Advaita Vedanta",
+    "who-is-kubera": "The Hindu Gods: Overview", "lokah-samastah-sukhino-bhavantu": "The Most Important Mantras and Their Meaning",
+    "hanuman-chalisa-first-line": "Hanuman", "who-is-meenakshi": "Shakti & the Great Goddesses", "karpura-gauram": "Shiva",
+    "om-mani-padme-hum": "The Most Important Mantras and Their Meaning", "who-is-balarama": "Krishna",
+    "ya-devi-sarva-bhuteshu": "Durga", "om-shri-matre-namah": "Shakti & the Great Goddesses",
+    "jaya-radha-madhava": "Krishna", "govinda-jaya-jaya": "Krishna",
 }
 
 
