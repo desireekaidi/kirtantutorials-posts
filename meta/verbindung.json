@@ -1,0 +1,43 @@
+{
+  "ok": true,
+  "systemnutzer": {
+    "id": "122104967307593075",
+    "name": "Posten"
+  },
+  "berechtigungen": [
+    "business_management",
+    "instagram_basic",
+    "instagram_content_publish",
+    "instagram_manage_comments",
+    "instagram_manage_contents",
+    "instagram_manage_insights",
+    "instagram_manage_messages",
+    "pages_manage_engagement",
+    "pages_manage_posts",
+    "pages_read_engagement",
+    "pages_read_user_content",
+    "pages_show_list",
+    "public_profile",
+    "read_insights"
+  ],
+  "seiten": [
+    {
+      "page_id": "1346243401913643",
+      "page_name": "Kirtan Tutorials",
+      "instagram": {
+        "id": "17841429869060293",
+        "username": "kirtantutorials",
+        "followers_count": 2429,
+        "publish_limit": [
+          {
+            "quota_usage": 1,
+            "config": {
+              "quota_total": 100,
+              "quota_duration": 86400
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
