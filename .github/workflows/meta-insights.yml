@@ -1,0 +1,28 @@
+name: Meta-Statistik
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-pp6obr]
+    paths: [tools/meta/insights.py, .github/workflows/meta-insights.yml]
+permissions:
+  contents: write
+jobs:
+  insights:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            meta
+      - run: python3 tools/meta/insights.py
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      - name: Ergebnis sichern
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -f meta/insights.json
+          git commit -m "Meta-Statistik: Abruf" || exit 0
+          git pull --rebase -q
+          git push
