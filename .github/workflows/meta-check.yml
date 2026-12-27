@@ -1,0 +1,25 @@
+name: Meta-Verbindungstest
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-pp6obr]
+    paths: [tools/meta/check.py, .github/workflows/meta-check.yml]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - run: python3 tools/meta/check.py
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      - name: Ergebnis sichern (nur IDs, kein Token)
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -f meta/verbindung.json
+          git commit -m "Meta-Verbindungstest: Ergebnis" || exit 0
+          git push
