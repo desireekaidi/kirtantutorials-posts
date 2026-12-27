@@ -2,7 +2,7 @@ name: Meta-Testpost
 on:
   push:
     branches: [claude/project-thread-pp6obr]
-    paths: [meta/test_post.json]
+    paths: [meta/test_post.json, meta/test_post_reel.json]
 permissions:
   contents: write
 concurrency: meta-post
@@ -15,13 +15,14 @@ jobs:
           sparse-checkout: |
             tools
             meta
-      - run: python3 tools/meta/post_reel.py meta/test_post.json
+      - run: |
+          python3 tools/meta/post_reel.py meta/test_post_reel.json
         env:
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
       - name: Ergebnis sichern
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add -f meta/test_post.result.json
+          git add -f meta/*.result.json
           git commit -m "Meta-Testpost: Ergebnis" || exit 0
           git push
