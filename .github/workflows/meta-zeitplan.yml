@@ -1,0 +1,31 @@
+name: Meta-Zeitplan
+# Stuendlich: postet faellige Reels aus meta/plan/ (Branch claude/project-thread-pp6obr) ueber die Instagram API.
+# Sicherungen (max. 1 Post pro Lauf, Test-Reel-Grenze, keine Wiederholung bei Fehlern) stehen in tools/meta/run_schedule.py.
+on:
+  schedule:
+    - cron: "2 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: meta-post
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-pp6obr
+          sparse-checkout: |
+            tools/meta
+            meta
+      - run: python3 tools/meta/run_schedule.py
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      - name: Ergebnis sichern
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -f meta/plan/*.result.json 2>/dev/null || exit 0
+          git commit -m "Meta-Zeitplan: Ergebnis" || exit 0
+          git pull --rebase origin claude/project-thread-pp6obr
+          git push origin HEAD:claude/project-thread-pp6obr
