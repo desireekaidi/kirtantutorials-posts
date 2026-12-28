@@ -1,0 +1,11 @@
+{
+  "status": "error",
+  "error": {
+    "message": "API access blocked.",
+    "code": 200,
+    "type": "OAuthException",
+    "error_subcode": 5258005,
+    "fbtrace_id": "AMWRL_Amr0cGv-sgamM46XX"
+  },
+  "checked": "2026-12-28T18:12:00.396593+00:00"
+}
