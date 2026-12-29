@@ -1,3 +1,4 @@
+# Lesetest nach Konto-Verifizierung 29.12.2026
 """Meta-API Verbindungstest: prueft den Token und schreibt die Konto-IDs nach meta/verbindung.json.
 Postet nichts."""
 import json, os, sys, urllib.parse, urllib.request
