@@ -27,10 +27,10 @@
       "instagram": {
         "id": "17841429869060293",
         "username": "kirtantutorials",
-        "followers_count": 2429,
+        "followers_count": 2430,
         "publish_limit": [
           {
-            "quota_usage": 1,
+            "quota_usage": 0,
             "config": {
               "quota_total": 100,
               "quota_duration": 86400
