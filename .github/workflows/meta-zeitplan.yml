@@ -1,9 +1,9 @@
 name: Meta-Zeitplan
-# Stuendlich: postet faellige Reels aus meta/plan/ (Branch claude/project-thread-pp6obr) ueber die Instagram API.
+# Zweimal pro Stunde (:17 und :47, nicht zur vollen Stunde, weil GitHub dort oft Laeufe auslaesst): postet faellige Reels aus meta/plan/ (Branch claude/project-thread-pp6obr) ueber die Instagram API.
 # Sicherungen (max. 1 Post pro Lauf, Test-Reel-Grenze, keine Wiederholung bei Fehlern) stehen in tools/meta/run_schedule.py.
 on:
   schedule:
-    - cron: "2 * * * *"
+    - cron: "17,47 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
