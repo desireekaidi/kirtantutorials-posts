@@ -10,7 +10,7 @@ Sicherungen gegen Sperren:
 - lehnt Instagram ein Test-Reel ab (Grenze erreicht), gibt es an diesem Tag keine weiteren Test-Reels,
 - jeder Fehler wird gespeichert und NICHT automatisch wiederholt.
 """
-import datetime, glob, json, os, sys
+import datetime, glob, json, os, sys, time
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +20,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 BERLIN = ZoneInfo("Europe/Berlin")
 MAX_LATE = datetime.timedelta(hours=3)
 TRIAL_LIMIT_SUBCODE = 2207078
+# GitHub startet zeitgesteuerte Laeufe oft nur alle paar Stunden. Ist ein Auftrag in den naechsten
+# Stunden faellig, wartet der Lauf deshalb bis zur Uhrzeit (GitHub erlaubt bis 6 h pro Lauf).
+WAIT_AHEAD = datetime.timedelta(hours=5, minutes=40)
 
 
 def result_path(job_path):
@@ -87,5 +90,22 @@ def main():
         break  # hoechstens ein Post pro Lauf
 
 
+def wait_for_next():
+    """Wartet bis zum naechsten offenen Auftrag, wenn er innerhalb von WAIT_AHEAD faellig ist."""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    jobs = [p for p in glob.glob(os.path.join(ROOT, "meta/plan/*.json")) if not p.endswith(".result.json")]
+    upcoming = sorted(datetime.datetime.fromisoformat(json.load(open(p))["publish_at"]) for p in jobs
+                      if not os.path.exists(result_path(p)))
+    upcoming = [d for d in upcoming if now < d <= now + WAIT_AHEAD]
+    if upcoming:
+        secs = (upcoming[0] - now).total_seconds() + 30
+        print(f"Naechster Auftrag {upcoming[0].astimezone(BERLIN):%d.%m. %H:%M}, warte {secs / 60:.0f} Minuten")
+        time.sleep(secs)
+        return True
+    return False
+
+
 if __name__ == "__main__":
     main()
+    if wait_for_next():
+        main()
